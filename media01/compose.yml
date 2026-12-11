@@ -1,0 +1,5 @@
+# Bundelt de afzonderlijke stacks. Zie de waarschuwing in het installatierunbook.
+include:
+  - authentik/compose.yml
+  - jellyfin/compose.yml
+  - join-page/compose.yml

@@ -1,0 +1,6 @@
+# Voorstel, niet uitgerold
+listen-address=EDGE_TS_IP
+bind-interfaces
+no-resolv
+address=/pixelpeak.test/EDGE_TS_IP
+address=/mc.pixelpeak.test/GAME_TS_IP

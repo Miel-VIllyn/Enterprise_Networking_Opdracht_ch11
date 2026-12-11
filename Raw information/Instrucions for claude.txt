@@ -1,0 +1,45 @@
+Maak door middel van deze documentatie dat ik heb ingevuld een grote documentatie voor de opdracht te zien in `ch11-enterprise-integratieopdracht-student.md`, zorg ervoor dat de mappenstructuur er uitziet zoals in punt 9 van de opdracht wordt aangetoond.
+README.md
+docs/
+  architecture/
+    overview.md
+    resource-budget.md
+    decisions/
+  network/
+    ip-plan.md
+    zones-access-matrix.md
+  access/
+    tailscale-policy.md
+    reverse-proxy.md
+    identity-access-matrix.md
+    enrollment-lifecycle.md
+  operations/
+    installation-runbook.md
+    incident-report.md
+  testing/
+    acceptance-tests.md
+    risk-register.md
+proxmox/
+  vm-inventory.md
+  network-plan.md
+edge01/
+  compose.yml
+  traefik/
+  dns/
+media01/
+  compose.yml
+  authentik/
+  adminapp/
+  join-page/
+game01/
+  compose.yml
+  minecraft/
+  world-map/
+scripts/
+.env.example
+.gitignore
+
+Indien nodig plaat in het document waar er nog screenshots moeten worden geplaatst van bewijzen.
+hou er ook rekening mee dat volgens de `Setup guide PixelPeak Studios.md` er mogelijks een paar dingen kunnen verschillend zijn met de realiteit
+
+Zorg ervoor dat je ook het procesdossier maakt, het enige verschil met de realiteit is dat ik het netwerk achter de identiteit stap heb uitgevoerd door problemen met de firewall. En doorheen de opdracht heb ik ook enkele testen uitgevoerd, en op het einde heb ik ook een volledige test uitgevoerd.

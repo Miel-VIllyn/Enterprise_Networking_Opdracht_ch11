@@ -1,15 +1,16 @@
+compose.yml
 ```yaml
 services:
   jellyfin:
-    image: jellyfin/jellyfin:10.11.0
+    image: jellyfin/jellyfin@sha256:fea863d0cd9ec445985d9c75fc6ed64e38a1d2766cf0c250a33d553f4fc1b771  # Jellyfin 12.4.0
     container_name: jellyfin
     # Optional - specify the uid and gid you would like Jellyfin to use instead of root
     env_file:
       - .env
     user: ${UID}:${GID}
     ports:
-      - ${TRAEFIK_IP}:8096:8096/tcp
-      - ${TRAEFIK_IP}:7359:7359/udp
+      - ${IP}:8096:8096/tcp
+      - ${IP}:7359:7359/udp
     volumes:
       - ./config:/config
       - ./cache:/cache
@@ -32,4 +33,13 @@ services:
     # Optional - may be necessary for docker healthcheck to pass if running in host network mode
     extra_hosts:
       - 'host.docker.internal:host-gateway'
+      - "auth.pixelpeak.test:10.20.27.211"
+      - "jellyfin.pixelpeak.test:10.20.27.211"
+```
+
+.env (sanitized)
+```
+IP=10.20.27.212
+UID=
+GID=
 ```

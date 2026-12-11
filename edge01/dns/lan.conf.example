@@ -1,0 +1,6 @@
+# Voorstel, niet uitgerold
+listen-address=10.20.27.211
+bind-interfaces
+no-resolv
+address=/pixelpeak.test/10.20.27.211
+address=/mc.pixelpeak.test/10.20.27.213

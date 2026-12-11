@@ -1,0 +1,17 @@
+.env
+**/.env
+*.key
+*.pem
+acme.json
+**/certs/
+**/data/
+**/config/
+**/cache/
+**/media/
+**/media2/
+**/fonts/
+**/custom-templates/
+game01/**/world*/
+!game01/world-map/
+*.mp4
+*.mkv

@@ -1,0 +1,74 @@
+http:
+  routers:
+    jellyfin:
+      rule: "Host(`jellyfin.pixelpeak.test`)"
+      entryPoints: [web]
+      service: jellyfin
+      middlewares: [jellyfin-headers]
+    bluemap:
+      rule: "Host(`map.pixelpeak.test`)"
+      entryPoints: [web]
+      service: bluemap
+      middlewares: [security-headers, authentik-forward-auth]
+    authentik:
+      rule: "Host(`auth.pixelpeak.test`)"
+      entryPoints: [web]
+      service: authentik
+      middlewares: [security-headers]
+    admin:
+      rule: "Host(`admin.pixelpeak.test`)"
+      entryPoints: [web]
+      service: admin
+      middlewares: [security-headers, authentik-forward-auth]
+    join:
+      rule: "Host(`join.pixelpeak.test`)"
+      entryPoints: [web]
+      service: join
+      middlewares: [security-headers]
+
+  services:
+    jellyfin:
+      loadBalancer:
+        servers: [{ url: "http://10.20.27.212:8096" }]
+    bluemap:
+      loadBalancer:
+        servers: [{ url: "http://10.20.27.213:8100" }]
+    authentik:
+      loadBalancer:
+        servers: [{ url: "http://10.20.27.212:9000" }]
+    admin:
+      loadBalancer:
+        servers: [{ url: "http://10.20.27.212:8080" }]
+    join:
+      loadBalancer:
+        servers: [{ url: "http://10.20.27.212:8000" }]
+
+  middlewares:
+    security-headers:
+      headers:
+        contentTypeNosniff: true
+        frameDeny: true
+        referrerPolicy: "strict-origin-when-cross-origin"
+    jellyfin-headers:
+      headers:
+        contentTypeNosniff: true
+        customFrameOptionsValue: "SAMEORIGIN"
+        referrerPolicy: "strict-origin-when-cross-origin"
+    authentik-forward-auth:
+      forwardAuth:
+        address: "http://10.20.27.212:9000/outpost.goauthentik.io/auth/traefik"
+        trustForwardHeader: true
+        maxResponseBodySize: 4194304
+        authResponseHeaders:
+          - X-authentik-username
+          - X-authentik-groups
+          - X-authentik-entitlements
+          - X-authentik-email
+          - X-authentik-name
+          - X-authentik-uid
+          - X-authentik-jwt
+          - X-authentik-meta-jwks
+          - X-authentik-meta-outpost
+          - X-authentik-meta-provider
+          - X-authentik-meta-app
+          - X-authentik-meta-version

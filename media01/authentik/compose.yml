@@ -1,0 +1,70 @@
+x-ak-env: &ak-env
+  AUTHENTIK_POSTGRESQL__HOST: postgresql
+  AUTHENTIK_POSTGRESQL__NAME: ${PG_DB:-authentik}
+  AUTHENTIK_POSTGRESQL__USER: ${PG_USER:-authentik}
+  AUTHENTIK_POSTGRESQL__PASSWORD: ${PG_PASS}
+  AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?secret key required}
+
+services:
+  postgresql:
+    image: docker.io/library/postgres:16-alpine
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      POSTGRES_DB: ${PG_DB:-authentik}
+      POSTGRES_USER: ${PG_USER:-authentik}
+      POSTGRES_PASSWORD: ${PG_PASS:?database password required}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    volumes: ["database:/var/lib/postgresql/data"]
+    networks: [identity]        # R-05
+
+  server:
+    image: ghcr.io/goauthentik/server:${AUTHENTIK_TAG:-2026.5.3}
+    command: server
+    restart: unless-stopped
+    depends_on:
+      postgresql: { condition: service_healthy }
+    env_file: [.env]
+    environment: *ak-env
+    ports:                      # R-04
+      - "${COMPOSE_PORT_HTTP:-9000}:9000"
+      - "${COMPOSE_PORT_HTTPS:-9443}:9443"
+    shm_size: 512mb
+    volumes: ["./data:/data", "./custom-templates:/templates"]
+    networks: [identity]
+
+  worker:
+    image: ghcr.io/goauthentik/server:${AUTHENTIK_TAG:-2026.5.3}
+    command: worker
+    restart: unless-stopped
+    depends_on:
+      postgresql: { condition: service_healthy }
+    env_file: [.env]
+    environment: *ak-env
+    shm_size: 512mb
+    user: root
+    volumes: ["./data:/data", "./certs:/certs", "./custom-templates:/templates"]
+    networks: [identity]
+
+  oidc-client:                  # adminapp
+    image: python:3.12-alpine
+    restart: unless-stopped
+    depends_on: [server]
+    environment: []
+    command: ["python", "/app/app.py"]
+    ports: ["8080:8080"]        # R-04
+    volumes: ["../adminapp/app.py:/app/app.py:ro"]
+    networks: [identity]
+
+volumes:
+  database:
+    driver: local
+
+networks:
+  identity:
+    name: authentik-identity
